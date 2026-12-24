@@ -13,7 +13,7 @@ from .model import ScenarioConfig, SimulationReport
 
 def load_scenario(path: Path) -> ScenarioConfig:
     try:
-        with path.open(""r, encoding="utf-8") as handle:
+        with path.open("r", encoding="utf-8") as handle:
             payload: Any = json.load(handle)
     except json.JSONDecodeError as exc:
         raise ValueError(f"invalid JSON in {path} at line {exc.lineno}, column {exc.colno}: {exc.msg}") from exc

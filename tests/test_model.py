@@ -15,10 +15,14 @@ class ScenarioConfigTests(unittest.TestCase):
             ScenarioConfig.from_mapping({"annual_emission_gtco2": 12})
 
     def test_boolean_is_not_accepted_as_number_or_integer(self):
-        with self.assertRaisesRegex(ValueError, "years must be an integer"):
+        with self.assertRaisesRegex(TypeError, "years must be an integer"):
             ScenarioConfig(years=True)
-        with self.assertRaisesRegex(ValueError, "annual_emissions_gtco2 must be a finite number"):
+        with self.assertRaisesRegex(TypeError, "annual_emissions_gtco2 must be a finite number"):
             ScenarioConfig(annual_emissions_gtco2=True)
+
+    def test_non_object_scenario_mapping_is_rejected(self):
+        with self.assertRaisesRegex(TypeError, "scenario JSON must contain an object"):
+            ScenarioConfig.from_mapping([])
 
     def test_non_finite_values_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "finite number"):

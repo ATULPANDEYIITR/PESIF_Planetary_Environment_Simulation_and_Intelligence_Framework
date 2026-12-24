@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import math
-from typing import Any, Mapping
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass
+from typing import Any
 
 MODEL_NAME = "PESIF illustrative carbon-temperature model"
 MODEL_VERSION = "0.1.0"
@@ -35,11 +36,11 @@ class ScenarioConfig:
         if not isinstance(self.name, str) or not self.name.strip() or len(self.name) > 120:
             raise ValueError("name must be a non-empty string of at most 120 characters")
         if isinstance(self.start_year, bool) or not isinstance(self.start_year, int):
-            raise ValueError("start_year must be an integer")
+            raise TypeError("start_year must be an integer")
         if not 0 <= self.start_year <= 9999:
             raise ValueError("start_year must be between 0 and 9999")
         if isinstance(self.years, bool) or not isinstance(self.years, int):
-            raise ValueError("years must be an integer")
+            raise TypeError("years must be an integer")
         if not 1 <= self.years <= 500:
             raise ValueError("years must be between 1 and 500")
         if self.start_year + self.years - 1 > 9999:
@@ -68,7 +69,7 @@ class ScenarioConfig:
         upper_inclusive: bool = True,
     ) -> None:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{field} must be a finite number")
+            raise TypeError(f"{field} must be a finite number")
         if not math.isfinite(float(value)):
             raise ValueError(f"{field} must be a finite number")
         if minimum is not None and (value < minimum or (not inclusive and value == minimum)):
@@ -79,10 +80,10 @@ class ScenarioConfig:
             raise ValueError(f"{field} must be {operator} {maximum}")
 
     @classmethod
-    def from_mapping(cls, values: Mapping[str, Any]) -> "ScenarioConfig":
+    def from_mapping(cls, values: Mapping[str, Any]) -> ScenarioConfig:
         """Create a config while rejecting misspelled or unsupported fields."""
         if not isinstance(values, Mapping):
-            raise ValueError("scenario JSON must contain an object")
+            raise TypeError("scenario JSON must contain an object")
         allowed = set(cls.__dataclass_fields__)
         unknown = sorted(set(values) - allowed)
         if unknown:
