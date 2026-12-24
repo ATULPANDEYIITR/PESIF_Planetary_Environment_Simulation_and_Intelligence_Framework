@@ -91,7 +91,11 @@ class SensitivityTests(unittest.TestCase):
             set(report["impact_ranking_by_temperature_spread"]),
             set(RANGES),
         )
-        self.assertTrue(all(point["parameter_value"] >= 0 for point in report["sweeps"][0]["points"] if report["sweeps"][0]["parameter"] == "annual_emissions_gtco2"))
+        emissions_sweep = next(
+            item for item in report["sweeps"]
+            if item["parameter"] == "annual_emissions_gtco2"
+        )
+        self.assertTrue(all(point["parameter_value"] >= 0 for point in emissions_sweep["points"]))
 
 
 class ScenarioComparisonTests(unittest.TestCase):
