@@ -1,0 +1,14 @@
+{
+  "name": "Reference scenario",
+  "start_year": 2025,
+  "years": 30,
+  "initial_co2_ppm": 420.0,
+  "preindustrial_co2_ppm": 280.0,
+  "initial_temperature_anomaly_c": 1.2,
+  "annual_emissions_gtco2": 40.0,
+  "annual_emissions_growth_rate": -0.02,
+  "sink_fraction_of_excess_co2": 0.015,
+  "equilibrium_climate_sensitivity_c": 3.0,
+  "temperature_adjustment_fraction": 0.05,
+  "co2_per_ppm_gtco2": 7.81
+}
