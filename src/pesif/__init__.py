@@ -7,9 +7,9 @@ __all__ = [
     "ScenarioConfig",
     "SimulationReport",
     "YearResult",
-    "run_simulation",
+    "compare_scenarios",
     "run_ensemble",
     "run_sensitivity",
-    "compare_scenarios",
+    "run_simulation",
 ]
 __version__ = "0.2.0"

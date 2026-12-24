@@ -168,7 +168,7 @@ def run_ensemble(
         final = report.records[-1]
         final_co2.append(final.co2_ppm)
         final_temperature.append(final.temperature_anomaly_c)
-        for threshold in crossing_years:
+        for threshold, years_reached in crossing_years.items():
             crossing = (
                 base.start_year
                 if base.initial_temperature_anomaly_c >= threshold
@@ -178,7 +178,7 @@ def run_ensemble(
                 )
             )
             if crossing is not None:
-                crossing_years[threshold].append(float(crossing))
+                years_reached.append(float(crossing))
 
     annual = [
         {

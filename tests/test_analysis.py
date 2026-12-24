@@ -1,12 +1,12 @@
 import unittest
 
-from pesif.analysis import (
+from pesif import (
+    ScenarioConfig,
     compare_scenarios,
     run_ensemble,
     run_sensitivity,
     validate_parameter_ranges,
 )
-from pesif.model import ScenarioConfig
 
 
 RANGES = {
