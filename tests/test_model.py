@@ -14,7 +14,7 @@ class ScenarioConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown scenario field"):
             ScenarioConfig.from_mapping({"annual_emission_gtco2": 12})
 
-    def test_boolean_is_not_accepted_as number_or_integer(self):
+    def test_boolean_is_not_accepted_as_number_or_integer(self):
         with self.assertRaisesRegex(ValueError, "years must be an integer"):
             ScenarioConfig(years=True)
         with self.assertRaisesRegex(ValueError, "annual_emissions_gtco2 must be a finite number"):
@@ -25,8 +25,13 @@ class ScenarioConfigTests(unittest.TestCase):
             ScenarioConfig(annual_emissions_gtco2=math.inf)
 
     def test_invalid_horizon_and_ranges_are_rejected(self):
-        for kwargs in ({"years": 0}, {"years": 501}, {"sink_fraction_of_excess_co2": 1.0},
-                       {"initial_co2_ppm": 250.0}, {"annual_emissions_growth_rate": 1.1}):
+        for kwargs in (
+            {"years": 0},
+            {"years": 501},
+            {"sink_fraction_of_excess_co2": 1.0},
+            {"initial_co2_ppm": 250.0},
+            {"annual_emissions_growth_rate": 1.1},
+        ):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 ScenarioConfig(**kwargs)
 
@@ -56,8 +61,13 @@ class SimulationTests(unittest.TestCase):
     def test_outputs_are_finite(self):
         report = run_simulation(ScenarioConfig(years=20))
         for record in report.records:
-            for value in (record.emissions_gtco2, record.sink_gtco2, record.co2_ppm,
-                          record.equilibrium_temperature_anomaly_c, record.temperature_anomaly_c):
+            for value in (
+                record.emissions_gtco2,
+                record.sink_gtco2,
+                record.co2_ppm,
+                record.equilibrium_temperature_anomaly_c,
+                record.temperature_anomaly_c,
+            ):
                 self.assertTrue(math.isfinite(value))
 
 
