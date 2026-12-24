@@ -51,3 +51,6 @@ Uniform parameter intervals are analyst-defined assumptions. They should not be 
 Percentiles and threshold-attainment frequencies are conditional on the chosen base scenario and intervals, independent-uniform sampling, seed, run count, simplified equations, and fixed horizon. They are not calibrated probabilities, confidence intervals for observed climate outcomes, forecasts, or policy advice. Sensitivity rankings are not causal attributions.
 
 For core equations and major scientific omissions, see [MODEL.md](MODEL.md).
+
+
+A run already above a threshold at the initial state is counted as reaching that threshold in the scenario start year.

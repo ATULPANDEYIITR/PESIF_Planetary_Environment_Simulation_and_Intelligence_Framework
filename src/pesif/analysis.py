@@ -94,15 +94,6 @@ def _summary(values: Sequence[float]) -> dict[str, float]:
     }
 
 
-def _threshold_crossing_year(config: ScenarioConfig, threshold: float) -> int | None:
-    if config.initial_temperature_anomaly_c >= threshold:
-        return config.start_year
-    return next(
-        (row.year for row in run_simulation(config).records if row.temperature_anomaly_c >= threshold),
-        None,
-    )
-
-
 def _terminal_metrics(config: ScenarioConfig) -> dict[str, Any]:
     report = run_simulation(config)
     final = report.records[-1]
