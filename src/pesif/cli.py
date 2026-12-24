@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 args.output.write_text(rendered, encoding="utf-8", newline="")
             except OSError as exc:
-                raise ValueError(&"cannot write report to {args.output}: {exc.strerror or exc}") from exc
+                raise ValueError(f"cannot write report to {args.output}: {exc.strerror or exc}") from exc
         else:
             sys.stdout.write(rendered)
         return 0
