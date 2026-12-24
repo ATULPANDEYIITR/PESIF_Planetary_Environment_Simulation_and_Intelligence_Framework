@@ -2,7 +2,7 @@
 
 PESIF is a reproducible, command-line scenario framework for exploring a small, transparent carbon-stock and temperature-response model. It provides a Python scenario and reporting interface plus a matching C++17 reference executable.
 
-> **Model boundary:** PESIF 0.1.0 is educational software. It is not a calibrated climate model, a validated forecast, a measurement system, or policy advice. Its simplified assumptions and omissions are documented in [Model specification](docs/MODEL.md).
+> **Model boundary:** PESIF 0.2.0 is educational software. It is not a calibrated climate model, a validated forecast, a measurement system, or policy advice. Its simplified assumptions and omissions are documented in [Model specification](docs/MODEL.md).
 
 ## What is included
 
@@ -11,6 +11,9 @@ PESIF is a reproducible, command-line scenario framework for exploring a small, 
 - CSV and JSON reports with annual records and threshold-oriented model insights.
 - A dependency-free Python package and command-line interface (Python 3.11+).
 - A C++17 command-line reference executable built with CMake 3.20+.
+- Reproducible seeded parameter-range ensembles with annual and terminal percentiles.
+- One-at-a-time parameter sensitivity sweeps with descriptive impact ranking.
+- Aligned scenario portfolio comparison with cumulative emissions and threshold-year summaries.
 - Unit, CLI integration, native smoke tests, and GitHub Actions CI.
 
 ## Quick start
@@ -104,6 +107,36 @@ CSV contains one row per simulated year: `year`, `emissions_gtco2`, `sink_gtco2`
 
 JSON includes the model name/version/notice, the normalized scenario inputs, annual records, and derived insights for 1.5 °C and 2.0 °C modelled thresholds. Threshold dates are outputs of this simplified model, not real-world predictions.
 
+## Advanced scenario analysis
+
+PESIF 0.2.0 adds three analysis commands. Each writes a structured JSON report.
+
+### Parameter-range ensemble
+
+```bash
+python -m pesif ensemble --scenario examples/reference_scenario.json --ranges examples/uncertainty_profile.json --runs 1000 --seed 42 --output results/ensemble.json
+```
+
+The report includes annual and terminal 5th/50th/95th percentiles, plus the fraction of sampled runs reaching the modelled 1.5 °C and 2.0 °C thresholds. These are conditional results under the selected uniform ranges and simplified model, not calibrated climate probabilities.
+
+### One-at-a-time sensitivity
+
+```bash
+python -m pesif sensitivity --scenario examples/reference_scenario.json --ranges examples/uncertainty_profile.json --steps 7 --output results/sensitivity.json
+```
+
+Each parameter is varied independently while other inputs remain fixed. Results include baseline deltas, terminal CO2 and temperature spreads, and impact ordering by simulated temperature spread. This is not a causal analysis and does not quantify parameter interactions.
+
+### Multi-scenario portfolio comparison
+
+```bash
+python -m pesif compare --scenarios examples/scenario_set.json --output results/comparison.json
+```
+
+Scenario sets must use unique names and share the same start year and horizon. Results include terminal CO2, terminal and peak temperature, cumulative modelled emissions, and threshold-crossing years. Rankings are descriptive, not policy recommendations.
+
+See [Advanced analysis guide](docs/ADVANCED_ANALYSIS.md) for methods and interpretation limits. All analysis commands use the Python standard library and enforce workload limits.
+
 ## Tests and quality checks
 
 Install the optional development linter, run lint checks, and execute the Python tests (the test suite itself uses only the standard library):
@@ -120,13 +153,14 @@ Then run the CMake build and CTest commands in the C++ section. GitHub Actions l
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Model specification, equations, and limitations](docs/MODEL.md)
+- [Advanced analysis methods and interpretation](docs/ADVANCED_ANALYSIS.md)
 - [Delivery plan](PLAN.md)
 - [Progress ledger](PROGRESS.md)
 - [Changelog](CHANGELOG.md)
 
 ## Configuration and deployment
 
-PESIF requires no API keys, cloud credentials, database, or external service. Inputs are provided as local JSON files. `.env.example` is included as a configuration note; no environment variables are currently required. The project is a local CLI/library and has no hosted deployment target or live URL. It can be packaged with `python -m pip install .` and built as a native executable with CMake.
+PESIF 0.2.0 requires no API keys, cloud credentials, database, or external service. Inputs are provided as local JSON files. `.env.example` is included as a configuration note; no environment variables are currently required. The project is a local CLI/library and has no hosted deployment target or live URL. It can be packaged with `python -m pip install .` and built as a native executable with CMake.
 
 ## Troubleshooting
 

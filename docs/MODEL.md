@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PESIF 0.1.0 is an educational scenario calculator. It exposes the assumptions used in a deliberately small annual-step model so users can understand how scenario inputs affect a simulated carbon stock and a lagged temperature-response indicator.
+PESIF 0.2.0 is an educational scenario calculator and analysis workbench. It exposes the assumptions used in a deliberately small annual-step model so users can understand how scenario inputs affect a simulated carbon stock and a lagged temperature-response indicator.
 
 **It is not a calibrated climate model, an operational forecast, an attribution study, or policy advice.** It omits the carbon cycle's reservoirs and feedbacks, ocean heat uptake dynamics, aerosols, methane and other forcing agents, land-use change, spatial variation, uncertainty ranges, and coupled Earth-system processes. The default values are demonstration parameters, not a claim that this model reproduces observed or projected climate behaviour.
 
@@ -36,3 +36,12 @@ The Python implementation rejects unknown JSON keys, booleans supplied as number
 ## Interpretation
 
 Threshold messages at 1.5 °C and 2.0 °C refer only to the simulated temperature-anomaly series. They must not be interpreted as real-world threshold-crossing dates. The model has no uncertainty quantification and must not be used for investment, emergency, infrastructure, public-health, or governmental decisions.
+
+
+## Advanced analysis interpretation
+
+Ensemble analysis samples each user-specified parameter independently from a uniform interval. Percentiles and threshold-attainment frequencies describe only the resulting ensemble under the selected intervals, seed, model equations, and horizon. They are not empirical probability distributions or confidence intervals for the real climate system.
+
+Sensitivity analysis varies one allowed parameter at a time around a fixed baseline. It does not estimate causal effects, parameter interactions, or global sensitivity.
+
+Scenario comparison requires a common start year and horizon. Rankings compare outputs of the same simplified model under different input assumptions; they do not identify an optimal policy or establish real-world outcomes.
