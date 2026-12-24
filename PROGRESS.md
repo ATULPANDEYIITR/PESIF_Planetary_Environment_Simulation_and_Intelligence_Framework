@@ -6,32 +6,38 @@ Updated: 2026-12-24
 
 - Confirmed repository access and default branch: `main`.
 - Confirmed the connected GitHub account has admin, maintain, and push permissions.
-- Inspected the complete initial repository: `.gitignore`, `CMakeLists.txt`, `README.md`, `main.cpp`, and `main.py`.
-- Reviewed commit history, branches, issues, pull requests, and releases. The repository has two initial commits, one unprotected branch, no issues, no pull requests, and no releases.
-- Preserved the initial commit `54a8912e584b5f8f2de02372b2da26090199d061` in branch `backup-before-agent`.
-- Confirmed local verification tools are available in this execution environment: Python 3.13, CMake 3.31, GNU C++ 14, CTest, and Git.
-- Recorded project scope and definition of done in `PLAN.md`.
+- Inspected the complete initial repository, its commit history, branches, issues, pull requests, and releases.
+- Preserved original commit `54a8912e584b5f8f2de02372b2da26090199d061` in branch `backup-before-agent` before modifying `main`.
+- Added `PLAN.md` and this progress ledger in commit `b3d655603c546822144a449e1a30f2d9c07be618`.
+- Implemented a validated, deterministic annual-step carbon-stock and temperature-response scenario model in Python.
+- Added JSON scenario loading, CSV/JSON report serialization, a user-facing CLI, and two sample scenarios.
+- Upgraded the C++17 executable to a validated, configurable CSV-producing reference runner.
+- Added 15 Python unit/CLI tests, CMake/CTest smoke and invalid-input checks, and GitHub Actions CI for Python 3.11–3.13, Ruff, CMake, and CTest.
+- Added project packaging metadata, model/architecture documentation, security guidance, changelog, `.env.example`, and expanded `.gitignore`.
+- Verified locally with Python 3.13.5, CMake 3.31.6, GNU C++ 14.2, and CTest 3.31.6: all 15 Python tests passed; C++ build passed; both CTest checks passed.
+- Built a Python wheel, installed it into a clean virtual environment, and verified the installed `pesif` command and JSON report output.
+- Rechecked source files after remote writes and corrected an initial CLI output-error line and malformed test/CI file contents before final verification.
 
 ## Baseline
 
-- Python and C++ programs only print initialization messages.
-- No simulation model, package metadata, input validation, tests, CI workflow, or substantive documentation exists.
-- The original CMake target builds one trivial C++ executable.
-- No application dependencies or deployment configuration exist.
+- The initial Python and C++ programs only printed initialization messages.
+- No simulation model, package metadata, tests, CI workflow, or substantive documentation existed.
+- The original CMake target built one trivial C++ executable.
+- No application dependencies or deployment configuration existed.
 
 ## Decisions
 
-- Implement a deterministic, annual-step educational carbon/temperature scenario model.
-- Keep Python as the primary scenario and reporting interface; retain C++17 as a native reference executable.
-- Use only the Python standard library at runtime.
-- Explicitly disclose simplified assumptions and avoid representing results as validated climate predictions.
-- Do not introduce external hosting, paid services, secrets, or a new license.
+- Implement a deterministic educational scenario model; do not label output as a validated climate forecast.
+- Python is the primary scenario and reporting interface; C++17 is a standalone reference executable.
+- The Python runtime has no third-party dependencies. Ruff is a development-only CI tool.
+- The project has no hosted service or deployment target. No external service, paid API, credential, or production resource was introduced.
+- No license file or license terms were added or changed.
+- The existing command-line product was retained; no unrelated web dashboard or paid hosting dependency was introduced.
 
-## Pending
+## Pending / limitations
 
-- Implement the simulation core and input validation.
-- Implement Python CLI and C++17 executable.
-- Add automated tests and GitHub Actions CI.
-- Complete model, architecture, setup, usage, configuration, and troubleshooting documentation.
-- Run clean-checkout verification, inspect the final repository state, and check CI.
-- GitHub tag creation is not exposed by the connected GitHub actions. The original state is preserved on a backup branch; no tag will be claimed unless a supported tag operation becomes available.
+- A local GitHub clone could not be performed because this execution shell has no network/DNS access. A clean source-copy, local package-install, Python test, CMake build, and CTest verification were performed instead.
+- GitHub Actions CI was configured to run on pushes to `main`. Its hosted status must be checked against the resulting push commit; local CI-equivalent tests passed.
+- The connected GitHub actions do not expose tag creation. The original state is preserved in `backup-before-agent`; no tag or release is claimed.
+- Ruff is configured in CI as a development dependency but could not be executed in this offline shell because it is not preinstalled.
+- No live deployment URL exists: PESIF is a local CLI/library and the repository had no hosting target or deployment configuration.

@@ -1,0 +1,38 @@
+# Model specification and limitations
+
+## Purpose
+
+PESIF 0.1.0 is an educational scenario calculator. It exposes the assumptions used in a deliberately small annual-step model so users can understand how scenario inputs affect a simulated carbon stock and a lagged temperature-response indicator.
+
+**It is not a calibrated climate model, an operational forecast, an attribution study, or policy advice.** It omits the carbon cycle's reservoirs and feedbacks, ocean heat uptake dynamics, aerosols, methane and other forcing agents, land-use change, spatial variation, uncertainty ranges, and coupled Earth-system processes. The default values are demonstration parameters, not a claim that this model reproduces observed or projected climate behaviour.
+
+## State and input variables
+
+- `initial_co2_ppm`: starting atmospheric CO2 concentration.
+- `preindustrial_co2_ppm`: reference concentration used by the simplified logarithmic response.
+- `annual_emissions_gtco2`: first-year emissions input.
+- `annual_emissions_growth_rate`: constant fractional annual change in emissions.
+- `sink_fraction_of_excess_co2`: fraction of the atmospheric CO2 stock above the reference level removed per year.
+- `equilibrium_climate_sensitivity_c`: illustrative equilibrium response parameter.
+- `temperature_adjustment_fraction`: fraction of the gap to the modelled equilibrium temperature closed per annual step.
+- `co2_per_ppm_gtco2`: conversion constant used to convert the model's net annual emissions to ppm.
+
+## Annual equations
+
+For simulation step `t`, with atmospheric concentration `C`, reference concentration `C0`, annual emissions `E`, sink fraction `s`, conversion `k`, and emissions growth `g`:
+
+1. `E(t) = E(0) * (1 + g)^t`
+2. `S(t) = max(C(t) - C0, 0) * k * s`
+3. `C(t+1) = max(C0, C(t) + (E(t) - S(t)) / k)`
+4. `T_eq(t+1) = ECS * log2(C(t+1) / C0)`
+5. `T(t+1) = T(t) + a * (T_eq(t+1) - T(t))`
+
+The output row for each year contains that step's emissions, sink estimate, net emissions, resulting CO2 concentration, equilibrium response, and lagged temperature anomaly. The annual output label is `start_year + step`; it is a simulation index, not a timestamp or observation date.
+
+## Validation
+
+The Python implementation rejects unknown JSON keys, booleans supplied as numbers, non-finite values, invalid ranges, empty scenario names, and horizons outside 1–500 years. The C++ reference executable validates its supported command-line options and ranges.
+
+## Interpretation
+
+Threshold messages at 1.5 °C and 2.0 °C refer only to the simulated temperature-anomaly series. They must not be interpreted as real-world threshold-crossing dates. The model has no uncertainty quantification and must not be used for investment, emergency, infrastructure, public-health, or governmental decisions.
