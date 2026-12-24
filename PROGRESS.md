@@ -43,3 +43,14 @@ Updated: 2026-12-24
 - The connected GitHub actions do not expose tag creation. The original state is preserved in `backup-before-agent`; no tag or release is claimed.
 - Ruff was not preinstalled in the offline shell; the hosted CI installed it and passed `ruff check .` in all three Python matrix jobs.
 - No live deployment URL exists: PESIF is a local CLI/library and the repository had no hosting target or deployment configuration.
+
+
+## Advanced development — implementation update
+
+- Added deterministic, seeded ensemble sampling with annual and terminal p05/p50/p95 summaries and conditional threshold-attainment frequencies.
+- Added one-at-a-time parameter sensitivity sweeps with baseline deltas and terminal-output spread ranking.
+- Added horizon-aligned scenario portfolio comparison with terminal CO2, final/peak temperature, cumulative modelled emissions, and threshold-crossing years.
+- Added dedicated ensemble, sensitivity, and compare CLI commands, two example analysis inputs, 12 analysis-engine tests, and 5 advanced CLI tests.
+- Added strict parameter allowlists, endpoint validation, a 250,000-step ensemble budget, and a 255-evaluation sensitivity budget.
+- Updated package/model version to 0.2.0 and added advanced analysis documentation and interpretation guardrails.
+- Pending: validate the pushed v0.2.0 source tree with hosted CI and record its final status.
