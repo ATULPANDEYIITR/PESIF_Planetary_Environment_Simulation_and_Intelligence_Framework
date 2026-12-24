@@ -43,3 +43,12 @@ Updated: 2026-12-24
 - The connected GitHub actions do not expose tag creation. The original state is preserved in `backup-before-agent`; no tag or release is claimed.
 - Ruff was not preinstalled in the offline shell; the hosted CI installed it and passed `ruff check .` in all three Python matrix jobs.
 - No live deployment URL exists: PESIF is a local CLI/library and the repository had no hosting target or deployment configuration.
+
+
+## Advanced development — started 2026-12-24
+
+- Confirmed current default branch head: `81f31264a0e9a1c6bed8a3553ceb38231efd1849`.
+- Created `backup-before-advanced` at the verified v0.1.0 head; the earlier `backup-before-agent` remains unchanged at the original starter commit.
+- Scoped v0.2.0 as a reproducible scenario-analysis workbench: seeded ensembles, sensitivity analysis, and aligned scenario comparisons.
+- Guardrails: uniform distributions must be described as analyst-defined ranges, and analysis outputs must not be presented as climate forecasts or policy advice.
+- Pending: implement analysis engines, CLI, examples, tests, documentation, update version, and verify hosted CI.
