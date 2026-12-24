@@ -1,0 +1,7 @@
+{
+  "annual_emissions_gtco2": {"min": 30.0, "max": 45.0},
+  "annual_emissions_growth_rate": {"min": -0.06, "max": -0.01},
+  "sink_fraction_of_excess_co2": {"min": 0.01, "max": 0.02},
+  "equilibrium_climate_sensitivity_c": {"min": 2.0, "max": 4.0},
+  "temperature_adjustment_fraction": {"min": 0.03, "max": 0.08}
+}
