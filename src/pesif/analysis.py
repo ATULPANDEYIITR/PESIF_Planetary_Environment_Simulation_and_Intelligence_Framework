@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
-from .model import MODEL_NOTICE, ScenarioConfig, run_simulation
+from .model import MODEL_NOTICE, MODEL_VERSION, ScenarioConfig, run_simulation
 
 ANALYSIS_NOTICE = (
     "Analytical outputs are conditional on this simplified educational model and the "
@@ -94,6 +94,15 @@ def _summary(values: Sequence[float]) -> dict[str, float]:
     }
 
 
+def _threshold_crossing_year(config: ScenarioConfig, threshold: float) -> int | None:
+    if config.initial_temperature_anomaly_c >= threshold:
+        return config.start_year
+    return next(
+        (row.year for row in run_simulation(config).records if row.temperature_anomaly_c >= threshold),
+        None,
+    )
+
+
 def _terminal_metrics(config: ScenarioConfig) -> dict[str, Any]:
     report = run_simulation(config)
     final = report.records[-1]
@@ -107,9 +116,13 @@ def _terminal_metrics(config: ScenarioConfig) -> dict[str, Any]:
         "peak_temperature_year": peak.year,
         "cumulative_emissions_gtco2": sum(row.emissions_gtco2 for row in report.records),
         "threshold_crossing_years": {
-            str(threshold): next(
-                (row.year for row in report.records if row.temperature_anomaly_c >= threshold),
-                None,
+            str(threshold): (
+                config.start_year
+                if config.initial_temperature_anomaly_c >= threshold
+                else next(
+                    (row.year for row in report.records if row.temperature_anomaly_c >= threshold),
+                    None,
+                )
             )
             for threshold in (1.5, 2.0)
         },
@@ -165,9 +178,13 @@ def run_ensemble(
         final_co2.append(final.co2_ppm)
         final_temperature.append(final.temperature_anomaly_c)
         for threshold in crossing_years:
-            crossing = next(
-                (row.year for row in report.records if row.temperature_anomaly_c >= threshold),
-                None,
+            crossing = (
+                base.start_year
+                if base.initial_temperature_anomaly_c >= threshold
+                else next(
+                    (row.year for row in report.records if row.temperature_anomaly_c >= threshold),
+                    None,
+                )
             )
             if crossing is not None:
                 crossing_years[threshold].append(float(crossing))
@@ -192,6 +209,7 @@ def run_ensemble(
 
     return {
         "analysis": "parameter_range_ensemble",
+        "model_version": MODEL_VERSION,
         "model_notice": MODEL_NOTICE,
         "analysis_notice": ANALYSIS_NOTICE,
         "method": "independent uniform sampling within each user-specified parameter range",
@@ -271,6 +289,7 @@ def run_sensitivity(
     sweeps.sort(key=lambda item: (-item["temperature_spread_c"], item["parameter"]))
     return {
         "analysis": "one_at_a_time_sensitivity",
+        "model_version": MODEL_VERSION,
         "model_notice": MODEL_NOTICE,
         "analysis_notice": (
             ANALYSIS_NOTICE
@@ -311,6 +330,7 @@ def compare_scenarios(configurations: Sequence[ScenarioConfig]) -> dict[str, Any
     )
     return {
         "analysis": "aligned_scenario_comparison",
+        "model_version": MODEL_VERSION,
         "model_notice": MODEL_NOTICE,
         "analysis_notice": (
             ANALYSIS_NOTICE

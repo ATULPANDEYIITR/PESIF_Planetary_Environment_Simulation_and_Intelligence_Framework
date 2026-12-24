@@ -76,6 +76,13 @@ class EnsembleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "compute budget"):
             run_ensemble(ScenarioConfig(years=500), RANGES, runs=1000)
 
+    def test_initial_threshold_state_counts_as_attained(self):
+        config = ScenarioConfig(years=4, initial_temperature_anomaly_c=1.6)
+        report = run_ensemble(config, RANGES, runs=8, seed=3)
+        threshold = report["threshold_attainment"]["1.5"]
+        self.assertEqual(threshold["attainment_frequency"], 1.0)
+        self.assertEqual(threshold["median_crossing_year_among_reaching_runs"], config.start_year)
+
     def test_runs_must_be_at_least_two(self):
         with self.assertRaisesRegex(ValueError, "between 2"):
             run_ensemble(ScenarioConfig(), RANGES, runs=1)
