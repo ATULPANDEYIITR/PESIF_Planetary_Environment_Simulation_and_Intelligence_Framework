@@ -10,10 +10,9 @@ import argparse
 import ipaddress
 import json
 import logging
+import socket
 import threading
 import webbrowser
-import logging
-import socket
 from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
