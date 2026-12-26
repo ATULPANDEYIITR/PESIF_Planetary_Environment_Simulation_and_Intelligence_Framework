@@ -15,7 +15,7 @@ __all__ = [
     "compare_scenarios",
     "run_ensemble",
     "run_sensitivity",
-    "validate_parameter_ranges",
     "run_simulation",
+    "validate_parameter_ranges",
 ]
 __version__ = "0.2.0"
