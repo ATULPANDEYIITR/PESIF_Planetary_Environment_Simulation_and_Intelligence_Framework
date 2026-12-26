@@ -18,4 +18,4 @@ __all__ = [
     "run_simulation",
     "validate_parameter_ranges",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

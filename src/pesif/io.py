@@ -36,25 +36,33 @@ def _reject_constant(token: str) -> None:
     raise ValueError(f"non-standard JSON numeric constant is not allowed: {token}")
 
 
-def load_json(path: Path) -> Any:
-    """Load strict JSON, rejecting duplicate keys and non-finite numeric values."""
+def loads_json(content: str, *, source: str = "JSON input") -> Any:
+    """Parse strict JSON, rejecting duplicate keys and non-finite numeric values."""
     try:
-        with path.open("r", encoding="utf-8") as handle:
-            return json.load(
-                handle,
-                object_pairs_hook=_unique_object,
-                parse_float=_finite_float,
-                parse_constant=_reject_constant,
-            )
+        return json.loads(
+            content,
+            object_pairs_hook=_unique_object,
+            parse_float=_finite_float,
+            parse_constant=_reject_constant,
+        )
     except json.JSONDecodeError as exc:
         raise ValueError(
-            f"invalid JSON in {path} at line {exc.lineno}, "
+            f"invalid JSON in {source} at line {exc.lineno}, "
             f"column {exc.colno}: {exc.msg}"
         ) from exc
     except (RecursionError, UnicodeError, ValueError) as exc:
-        raise ValueError(f"invalid JSON in {path}: {exc}") from exc
+        raise ValueError(f"invalid JSON in {source}: {exc}") from exc
+
+
+def load_json(path: Path) -> Any:
+    """Load strict JSON from a UTF-8 file."""
+    try:
+        content = path.read_text(encoding="utf-8")
+    except UnicodeError as exc:
+        raise ValueError(f"input file {path} is not valid UTF-8: {exc}") from exc
     except OSError as exc:
         raise ValueError(f"cannot read input file {path}: {exc.strerror or exc}") from exc
+    return loads_json(content, source=str(path))
 
 
 def load_scenario(path: Path) -> ScenarioConfig:

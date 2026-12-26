@@ -20,9 +20,10 @@ from .model import ScenarioConfig, run_simulation
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pesif",
-        description="Run a transparent educational carbon-temperature scenario.",
+        description="Run PESIF's planetary-environment scenario tools.",
         epilog=(
-            "Use 'pesif ensemble', 'pesif sensitivity', or 'pesif compare' "
+            "Use 'pesif serve' for the local browser application, or "
+            "'pesif ensemble', 'pesif sensitivity', and 'pesif compare' "
             "for advanced scenario analyses. Model outputs are illustrative, "
             "not validated climate forecasts."
         ),
@@ -40,6 +41,10 @@ def main(argv: list[str] | None = None) -> int:
         from .analysis_cli import main as analysis_main
 
         return analysis_main(arguments)
+    if arguments and arguments[0] == "serve":
+        from .webapp import main as web_main
+
+        return web_main(arguments[1:])
 
     args = build_parser().parse_args(arguments)
     try:
