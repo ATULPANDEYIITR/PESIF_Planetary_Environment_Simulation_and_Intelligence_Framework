@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(PESIF VERSION 0.2.0 LANGUAGES CXX)
+project(PESIF VERSION 0.3.0 LANGUAGES CXX)
 
 add_executable(pesif-cpp main.cpp)
 target_compile_features(pesif-cpp PRIVATE cxx_std_17)

@@ -4,13 +4,13 @@ All notable project changes are recorded here.
 
 ## Unreleased
 
-- Export `validate_parameter_ranges` from the top-level package so the documented analysis validator is available as a stable public API.
-- Reject duplicate JSON object keys, non-standard numeric constants, and floating-point overflow during scenario and analysis input loading.
-- Write CSV and JSON report files through sibling temporary files and atomic replacement; preserve existing reports when replacement fails.
-- Detect output paths that alias source inputs through hard links as well as ordinary paths and symlinks.
-- Guard C++ calendar-range validation against signed integer overflow and add boundary regression checks.
-- Pin the GitHub Actions dependencies to the commits already resolved by the repository's hosted runner and extend the CI Python matrix through 3.14.
-- Repair the import-order issue that caused the latest hosted Ruff job to fail.
+- Add PESIF Studio, a responsive browser dashboard for model simulation, ensemble sampling, sensitivity analysis, and scenario comparison.
+- Add a dependency-free, loopback-only HTTP server with a versioned JSON API, health/metadata endpoints, safe static-asset allowlisting, structured errors, and browser launch support.
+- Package Studio's HTML, CSS, and JavaScript assets inside the Python wheel and register the `pesif-web` entry point alongside `pesif serve`.
+- Add same-origin Host/Origin checks, cross-site request rejection, a 1 MiB JSON body limit, two-operation concurrency bound, restrictive CSP, and browser security headers.
+- Add HTTP integration tests for all four analysis workflows, static assets, malformed input, request limits, and local-interface restrictions.
+- Add cross-platform dashboard smoke tests for Ubuntu, Windows, and macOS, JavaScript syntax checks, and wheel asset verification.
+- Bump the package and model version to 0.3.0.
 
 ## 0.2.0 - 2026-12-24
 

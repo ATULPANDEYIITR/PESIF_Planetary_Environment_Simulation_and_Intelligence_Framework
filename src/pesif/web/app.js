@@ -4,24 +4,16 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const scenarioFields = [
-    "name",
-    "start_year",
-    "years",
-    "initial_co2_ppm",
-    "preindustrial_co2_ppm",
-    "initial_temperature_anomaly_c",
-    "annual_emissions_gtco2",
-    "annual_emissions_growth_rate",
-    "sink_fraction_of_excess_co2",
-    "equilibrium_climate_sensitivity_c",
-    "temperature_adjustment_fraction",
+    "name", "start_year", "years", "initial_co2_ppm", "preindustrial_co2_ppm",
+    "initial_temperature_anomaly_c", "annual_emissions_gtco2",
+    "annual_emissions_growth_rate", "sink_fraction_of_excess_co2",
+    "equilibrium_climate_sensitivity_c", "temperature_adjustment_fraction",
     "co2_per_ppm_gtco2"
   ];
 
   let metadata = null;
   let currentScenario = null;
   let lastSimulation = null;
-  let lastAnalysis = null;
   let toastTimer = null;
 
   function showToast(message, isError = false) {
@@ -53,9 +45,7 @@
     } catch {
       throw new Error("The local application returned an unreadable response.");
     }
-    if (!response.ok) {
-      throw new Error(body?.error?.message || `Request failed (${response.status}).`);
-    }
+    if (!response.ok) throw new Error(body?.error?.message || `Request failed (${response.status}).`);
     return body;
   }
 
@@ -74,11 +64,8 @@
       else button.removeAttribute("aria-current");
     });
     const labels = {
-      overview: "Overview",
-      simulate: "Simulation",
-      ensemble: "Ensemble lab",
-      sensitivity: "Sensitivity",
-      compare: "Compare"
+      overview: "Overview", simulate: "Simulation", ensemble: "Ensemble lab",
+      sensitivity: "Sensitivity", compare: "Compare"
     };
     $("#page-label").textContent = labels[name] || "Overview";
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -88,7 +75,7 @@
     const raw = form.elements.namedItem(name).value.trim();
     if (!raw) throw new Error(`Enter a value for ${name.replaceAll("_", " ")}.`);
     const parsed = Number(raw);
-    if (!Number.isFinite(parsed)) throw new Error(`${name.replaceAll("_", " ")} must be a finite number.`);
+    if (!Number.isFinite(parsed)) throw new Error(`${name.replaceAll("_", " ")} must be finite.`);
     return integer ? Math.trunc(parsed) : parsed;
   }
 
@@ -113,17 +100,23 @@
   }
 
   function fillScenario(scenario) {
+    if (!scenario || typeof scenario !== "object" || Array.isArray(scenario)) {
+      throw new Error("Scenario must be a JSON object.");
+    }
+    const unknown = Object.keys(scenario).filter((field) => !scenarioFields.includes(field));
+    if (unknown.length) throw new Error(`Unknown scenario field(s): ${unknown.join(", ")}`);
+    const normalized = { ...(metadata?.default_scenario || {}), ...scenario };
     const form = $("#scenario-form");
     scenarioFields.forEach((field) => {
-      if (form.elements.namedItem(field)) form.elements.namedItem(field).value = scenario[field];
+      const control = form.elements.namedItem(field);
+      if (control) control.value = normalized[field] ?? "";
     });
-    currentScenario = { ...scenario };
+    currentScenario = normalized;
   }
 
   function parseEditor(form, field) {
-    const raw = form.elements.namedItem(field).value;
     try {
-      return JSON.parse(raw);
+      return JSON.parse(form.elements.namedItem(field).value);
     } catch (error) {
       throw new Error(`The ${field} editor contains invalid JSON: ${error.message}`);
     }
@@ -131,7 +124,10 @@
 
   function formatNumber(value, digits = 2) {
     if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
-    return Number(value).toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+    return Number(value).toLocaleString(undefined, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits
+    });
   }
 
   function makeSvg(tag, attributes = {}) {
@@ -151,40 +147,59 @@
     const values = records.map((row) => Number(row[key]));
     let min = Math.min(...values);
     let max = Math.max(...values);
-    if (min === max) {
-      min -= 1;
-      max += 1;
-    }
+    if (min === max) { min -= 1; max += 1; }
     const padding = (max - min) * 0.12;
     min = Math.max(0, min - padding);
     max += padding;
     const x = (index) => margin.left + (records.length === 1 ? 0 : index / (records.length - 1)) * innerWidth;
     const y = (value) => margin.top + (max - value) / (max - min) * innerHeight;
-    const svg = makeSvg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `${key} across ${records.length} simulated years` });
+    const svg = makeSvg("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      role: "img",
+      "aria-label": `${key} across ${records.length} simulated years`
+    });
 
     for (let tick = 0; tick <= 4; tick += 1) {
       const value = min + (max - min) * tick / 4;
       const py = y(value);
-      svg.append(makeSvg("line", { x1: margin.left, x2: width - margin.right, y1: py, y2: py, class: "chart-gridline" }));
-      const label = makeSvg("text", { x: margin.left - 8, y: py + 3, "text-anchor": "end", class: "chart-axis" });
+      svg.append(makeSvg("line", {
+        x1: margin.left, x2: width - margin.right, y1: py, y2: py,
+        class: "chart-gridline"
+      }));
+      const label = makeSvg("text", {
+        x: margin.left - 8, y: py + 3, "text-anchor": "end", class: "chart-axis"
+      });
       label.textContent = formatNumber(value, 1);
       svg.append(label);
     }
     const points = records.map((row, index) => [x(index), y(Number(row[key]))]);
-    const pathData = points.map(([px, py], index) => `${index ? "L" : "M"} ${px.toFixed(2)} ${py.toFixed(2)}`).join(" ");
+    const pathData = points.map(([px, py], index) =>
+      `${index ? "L" : "M"} ${px.toFixed(2)} ${py.toFixed(2)}`
+    ).join(" ");
     const areaData = `${pathData} L ${points[points.length - 1][0]} ${height - margin.bottom} L ${points[0][0]} ${height - margin.bottom} Z`;
     svg.append(makeSvg("path", { d: areaData, class: "chart-area" }));
-    svg.append(makeSvg("path", { d: pathData, class: secondary ? "chart-line secondary" : "chart-line" }));
+    svg.append(makeSvg("path", {
+      d: pathData, class: secondary ? "chart-line secondary" : "chart-line"
+    }));
     [0, records.length - 1].forEach((index) => {
-      svg.append(makeSvg("circle", { cx: points[index][0], cy: points[index][1], r: 3.5, fill: secondary ? "#8aa9ff" : "#64dbc3" }));
+      svg.append(makeSvg("circle", {
+        cx: points[index][0], cy: points[index][1], r: 3.5,
+        fill: secondary ? "#8aa9ff" : "#64dbc3"
+      }));
     });
-    const firstLabel = makeSvg("text", { x: margin.left, y: height - 8, class: "chart-axis" });
+    const firstLabel = makeSvg("text", {
+      x: margin.left, y: height - 8, class: "chart-axis"
+    });
     firstLabel.textContent = String(records[0].year);
     svg.append(firstLabel);
-    const lastLabel = makeSvg("text", { x: width - margin.right, y: height - 8, "text-anchor": "end", class: "chart-axis" });
+    const lastLabel = makeSvg("text", {
+      x: width - margin.right, y: height - 8, "text-anchor": "end", class: "chart-axis"
+    });
     lastLabel.textContent = String(records[records.length - 1].year);
     svg.append(lastLabel);
-    const unitLabel = makeSvg("text", { x: width - margin.right, y: margin.top + 8, "text-anchor": "end", class: "chart-axis" });
+    const unitLabel = makeSvg("text", {
+      x: width - margin.right, y: margin.top + 8, "text-anchor": "end", class: "chart-axis"
+    });
     unitLabel.textContent = unit;
     svg.append(unitLabel);
     target.append(svg);
@@ -272,7 +287,6 @@
   }
 
   function renderAnalysis(target, title, report, summary, headers, rows) {
-    lastAnalysis = report;
     target.hidden = false;
     target.replaceChildren();
     const heading = document.createElement("div");
@@ -283,7 +297,9 @@
     downloads.className = "quiet-button";
     downloads.type = "button";
     downloads.textContent = "Download JSON ↓";
-    downloads.addEventListener("click", () => downloadText("pesif-analysis.json", JSON.stringify(report, null, 2), "application/json"));
+    downloads.addEventListener("click", () =>
+      downloadText("pesif-analysis.json", JSON.stringify(report, null, 2), "application/json")
+    );
     heading.append(h2, downloads);
     target.append(heading);
     const summaryGrid = document.createElement("div");
@@ -362,11 +378,8 @@
 
   function renderSensitivity(report) {
     const rows = report.sweeps.map((item, index) => [
-      index + 1,
-      item.parameter,
-      formatNumber(item.range.min, 4),
-      formatNumber(item.range.max, 4),
-      formatNumber(item.temperature_spread_c, 4),
+      index + 1, item.parameter, formatNumber(item.range.min, 4),
+      formatNumber(item.range.max, 4), formatNumber(item.temperature_spread_c, 4),
       formatNumber(item.co2_spread_ppm, 3)
     ]);
     renderAnalysis(
@@ -387,9 +400,7 @@
     const rows = report.ranking_by_final_temperature_ascending.map((name, index) => {
       const result = report.scenarios.find((item) => item.scenario === name);
       return [
-        index + 1,
-        name,
-        formatNumber(result.final_co2_ppm),
+        index + 1, name, formatNumber(result.final_co2_ppm),
         formatNumber(result.final_temperature_anomaly_c, 3),
         formatNumber(result.peak_temperature_anomaly_c, 3),
         formatNumber(result.cumulative_emissions_gtco2, 1)
@@ -460,7 +471,8 @@
   }));
 
   $("#sensitivity-form").addEventListener("submit", runButton($("#sensitivity-form"), "Evaluating…", async () => {
-    const scenario = currentScenario || readScenario();
+    const scenario = readScenario();
+    currentScenario = scenario;
     const ranges = parseEditor($("#sensitivity-form"), "ranges");
     const steps = numberValue($("#sensitivity-form"), "steps", true);
     const report = await request("/api/v1/sensitivity", { scenario, ranges, steps });
@@ -482,12 +494,12 @@
   });
 
   $$("[data-reset-scenario]").forEach((button) => button.addEventListener("click", () => {
-    if (!currentScenario) {
-      showToast("Run or load a scenario first.", true);
-      return;
+    try {
+      currentScenario = readScenario();
+      showToast("Scenario form values are ready for analysis.");
+    } catch (error) {
+      showToast(error.message, true);
     }
-    fillScenario(currentScenario);
-    showToast("The current scenario is selected for analysis.");
   }));
 
   $("#import-scenario").addEventListener("click", () => $("#scenario-file").click());
@@ -496,9 +508,6 @@
     if (!file) return;
     try {
       const scenario = JSON.parse(await file.text());
-      if (!scenario || typeof scenario !== "object" || Array.isArray(scenario)) throw new Error("Scenario file must contain a JSON object.");
-      const unknown = Object.keys(scenario).filter((field) => !scenarioFields.includes(field));
-      if (unknown.length) throw new Error(`Unknown scenario field(s): ${unknown.join(", ")}`);
       fillScenario(scenario);
       showToast("Scenario inputs imported. Run validation by starting a simulation.");
     } catch (error) {
