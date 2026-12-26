@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(PESIF VERSION 0.1.0 LANGUAGES CXX)
+project(PESIF VERSION 0.2.0 LANGUAGES CXX)
 
 add_executable(pesif-cpp main.cpp)
 target_compile_features(pesif-cpp PRIVATE cxx_std_17)
@@ -13,5 +13,12 @@ include(CTest)
 if(BUILD_TESTING)
   add_test(NAME cpp_cli_smoke COMMAND pesif-cpp --years 2 --emissions 40)
   add_test(NAME cpp_reject_invalid_horizon COMMAND pesif-cpp --years 0)
-  set_tests_properties(cpp_reject_invalid_horizon PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME cpp_reject_calendar_overflow COMMAND pesif-cpp --start-year 9999 --years 2)
+  add_test(NAME cpp_reject_large_start_year COMMAND pesif-cpp --start-year 2147483647 --years 500)
+  set_tests_properties(
+    cpp_reject_invalid_horizon
+    cpp_reject_calendar_overflow
+    cpp_reject_large_start_year
+    PROPERTIES WILL_FAIL TRUE
+  )
 endif()

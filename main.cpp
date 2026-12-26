@@ -92,7 +92,9 @@ Config parse_arguments(int argc, char* argv[]) {
     }
 
     if (config.years < 1 || config.years > 500) throw std::invalid_argument("--years must be between 1 and 500");
-    if (config.start_year < 0 || config.start_year + config.years - 1 > 9999) throw std::invalid_argument("--start-year is outside the supported calendar range");
+    if (config.start_year < 0 || config.start_year > 9999 - (config.years - 1)) {
+        throw std::invalid_argument("--start-year is outside the supported calendar range");
+    }
     if (config.emissions < 0.0) throw std::invalid_argument("--emissions must be non-negative");
     if (config.growth_rate < -1.0 || config.growth_rate > 1.0) throw std::invalid_argument("--growth-rate must be between -1 and 1");
     if (config.initial_co2 < kPreindustrialCo2Ppm) throw std::invalid_argument("--initial-co2 must be at least 280 ppm");

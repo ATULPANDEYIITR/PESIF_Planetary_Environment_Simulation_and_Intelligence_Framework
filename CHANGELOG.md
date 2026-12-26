@@ -2,6 +2,15 @@
 
 All notable project changes are recorded here.
 
+## Unreleased
+
+- Reject duplicate JSON object keys, non-standard numeric constants, and floating-point overflow during scenario and analysis input loading.
+- Write CSV and JSON report files through sibling temporary files and atomic replacement; preserve existing reports when replacement fails.
+- Detect output paths that alias source inputs through hard links as well as ordinary paths and symlinks.
+- Guard C++ calendar-range validation against signed integer overflow and add boundary regression checks.
+- Pin the GitHub Actions dependencies to the commits already resolved by the repository's hosted runner and extend the CI Python matrix through 3.14.
+- Repair the import-order issue that caused the latest hosted Ruff job to fail.
+
 ## 0.2.0 - 2026-12-24
 
 - Added reproducible seeded parameter-range ensembles with annual and terminal percentile summaries.
@@ -11,7 +20,6 @@ All notable project changes are recorded here.
 - Added advanced CLI commands, parameter-range profile, and scenario portfolio examples.
 - Added regression tests for reproducibility, validation, compute budgets, sensitivity, and scenario alignment.
 - Updated package metadata and advanced analysis documentation.
-
 
 ## 0.1.0 - 2026-12-24
 

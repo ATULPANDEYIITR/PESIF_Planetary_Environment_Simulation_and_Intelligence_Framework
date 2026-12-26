@@ -1,10 +1,10 @@
 import unittest
 
 from pesif import (
-    ScenarioConfig,
     compare_scenarios,
     run_ensemble,
     run_sensitivity,
+    ScenarioConfig,
     validate_parameter_ranges,
 )
 
