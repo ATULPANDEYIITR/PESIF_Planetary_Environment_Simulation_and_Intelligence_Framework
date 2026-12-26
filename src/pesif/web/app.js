@@ -149,7 +149,7 @@
     let max = Math.max(...values);
     if (min === max) { min -= 1; max += 1; }
     const padding = (max - min) * 0.12;
-    min = Math.max(0, min - padding);
+    min = key === "co2_ppm" ? Math.max(0, min - padding) : min - padding;
     max += padding;
     const x = (index) => margin.left + (records.length === 1 ? 0 : index / (records.length - 1)) * innerWidth;
     const y = (value) => margin.top + (max - value) / (max - min) * innerHeight;
