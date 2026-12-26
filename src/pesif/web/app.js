@@ -95,7 +95,7 @@
   function readScenario() {
     const form = $("#scenario-form");
     const result = {
-      name: form.elements.name.value.trim(),
+      name: form.elements.namedItem("name").value.trim(),
       start_year: numberValue(form, "start_year", true),
       years: numberValue(form, "years", true),
       initial_co2_ppm: numberValue(form, "initial_co2_ppm"),
@@ -305,7 +305,7 @@
     return async (event) => {
       event.preventDefault();
       const button = form.querySelector('button[type="submit"]');
-      const label = button.textContent;
+      const label = button.innerHTML;
       button.disabled = true;
       button.textContent = busyText;
       try {
@@ -314,7 +314,7 @@
         showToast(error.message || "The operation could not be completed.", true);
       } finally {
         button.disabled = false;
-        button.textContent = label;
+        button.innerHTML = label;
       }
     };
   }
@@ -328,7 +328,7 @@
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function csvCell(value) {
@@ -422,9 +422,9 @@
       $("#app-status").textContent = health.status === "ok" ? "Ready" : "Unavailable";
       setConnection(true, "Local engine connected");
       fillScenario(info.default_scenario);
-      $("#ensemble-form").elements.ranges.value = JSON.stringify(info.example_ranges, null, 2);
-      $("#sensitivity-form").elements.ranges.value = JSON.stringify(info.example_ranges, null, 2);
-      $("#compare-form").elements.scenarios.value = JSON.stringify(info.example_scenarios, null, 2);
+      $("#ensemble-form").elements.namedItem("ranges").value = JSON.stringify(info.example_ranges, null, 2);
+      $("#sensitivity-form").elements.namedItem("ranges").value = JSON.stringify(info.example_ranges, null, 2);
+      $("#compare-form").elements.namedItem("scenarios").value = JSON.stringify(info.example_scenarios, null, 2);
       $("#preset-select").addEventListener("change", (event) => {
         const index = Number(event.target.value);
         fillScenario(info.example_scenarios[index] || info.default_scenario);
@@ -449,7 +449,8 @@
   }));
 
   $("#ensemble-form").addEventListener("submit", runButton($("#ensemble-form"), "Sampling…", async () => {
-    const scenario = currentScenario || readScenario();
+    const scenario = readScenario();
+    currentScenario = scenario;
     const ranges = parseEditor($("#ensemble-form"), "ranges");
     const runs = numberValue($("#ensemble-form"), "runs", true);
     const seed = numberValue($("#ensemble-form"), "seed", true);
@@ -476,7 +477,7 @@
 
   $("#load-examples").addEventListener("click", () => {
     if (!metadata) return;
-    $("#compare-form").elements.scenarios.value = JSON.stringify(metadata.example_scenarios, null, 2);
+    $("#compare-form").elements.namedItem("scenarios").value = JSON.stringify(metadata.example_scenarios, null, 2);
     showToast("Example scenario portfolio loaded.");
   });
 
@@ -496,6 +497,8 @@
     try {
       const scenario = JSON.parse(await file.text());
       if (!scenario || typeof scenario !== "object" || Array.isArray(scenario)) throw new Error("Scenario file must contain a JSON object.");
+      const unknown = Object.keys(scenario).filter((field) => !scenarioFields.includes(field));
+      if (unknown.length) throw new Error(`Unknown scenario field(s): ${unknown.join(", ")}`);
       fillScenario(scenario);
       showToast("Scenario inputs imported. Run validation by starting a simulation.");
     } catch (error) {

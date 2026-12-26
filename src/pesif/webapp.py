@@ -12,6 +12,8 @@ import json
 import logging
 import threading
 import webbrowser
+import logging
+import socket
 from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -321,6 +323,7 @@ class PESIFHTTPServer(ThreadingHTTPServer):
     request_queue_size = 16
 
     def __init__(self, address: tuple[str, int]):
+        self.address_family = socket.AF_INET6 if ":" in address[0] else socket.AF_INET
         super().__init__(address, PESIFRequestHandler)
         self.compute_semaphore = threading.BoundedSemaphore(MAX_CONCURRENT_ANALYSES)
 
@@ -361,6 +364,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     try:
         server = create_server(args.host, args.port)
     except (OSError, ValueError) as exc:
