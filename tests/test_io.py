@@ -39,9 +39,10 @@ class AtomicReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "report.json"
             output.write_text("previous report", encoding="utf-8")
-            with patch("pesif.io.os.replace", side_effect=OSError("simulated failure")):
-                with self.assertRaisesRegex(OSError, "simulated failure"):
-                    write_text_atomic(output, "new report")
+            with patch("pesif.io.os.replace", side_effect=OSError("simulated failure")), self.assertRaisesRegex(
+                OSError, "simulated failure"
+            ):
+                write_text_atomic(output, "new report")
             self.assertEqual(output.read_text(encoding="utf-8"), "previous report")
             self.assertEqual(list(Path(directory).glob(".report.json.*.tmp")), [])
 
