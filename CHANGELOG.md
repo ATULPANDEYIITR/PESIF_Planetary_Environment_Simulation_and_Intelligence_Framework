@@ -4,6 +4,7 @@ All notable project changes are recorded here.
 
 ## Unreleased
 
+- Export `validate_parameter_ranges` from the top-level package so the documented analysis validator is available as a stable public API.
 - Reject duplicate JSON object keys, non-standard numeric constants, and floating-point overflow during scenario and analysis input loading.
 - Write CSV and JSON report files through sibling temporary files and atomic replacement; preserve existing reports when replacement fails.
 - Detect output paths that alias source inputs through hard links as well as ordinary paths and symlinks.
