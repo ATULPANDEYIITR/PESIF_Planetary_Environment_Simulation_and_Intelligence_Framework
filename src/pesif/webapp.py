@@ -22,7 +22,13 @@ from urllib.parse import urlsplit
 from . import __version__
 from .analysis import compare_scenarios, run_ensemble, run_sensitivity
 from .io import loads_json
-from .model import MODEL_NAME, MODEL_NOTICE, MODEL_VERSION, ScenarioConfig, run_simulation
+from .model import (
+    MODEL_NAME,
+    MODEL_NOTICE,
+    MODEL_VERSION,
+    ScenarioConfig,
+    run_simulation,
+)
 
 MAX_REQUEST_BYTES = 1_048_576
 MAX_CONCURRENT_ANALYSES = 2
