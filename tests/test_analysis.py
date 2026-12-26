@@ -1,7 +1,5 @@
 import unittest
-
 import pesif
-
 
 RANGES = {
     "annual_emissions_gtco2": {"min": 30.0, "max": 45.0},
