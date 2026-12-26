@@ -1,6 +1,6 @@
 # PESIF Progress Ledger
 
-Updated: 2026-12-24
+Updated: 2026-12-26
 
 ## Completed
 
@@ -53,4 +53,21 @@ Updated: 2026-12-24
 - Added dedicated ensemble, sensitivity, and compare CLI commands, two example analysis inputs, 13 analysis-engine tests, and 5 advanced CLI tests.
 - Added strict parameter allowlists, endpoint validation, a 250,000-step ensemble budget, and a 255-evaluation sensitivity budget.
 - Updated package/model version to 0.2.0 and added advanced analysis documentation and interpretation guardrails.
-- Pending: validate the pushed v0.2.0 source tree with hosted CI and record its final status.
+## Reliability hardening — pull request #1
+
+- Centralized JSON file parsing for the primary and advanced-analysis CLIs. Inputs now reject duplicate object keys, NaN/Infinity constants, and values that overflow to non-finite floats.
+- Changed report output to write and fsync a sibling temporary file before atomic replacement. A failed replacement preserves an existing report and cleans up the temporary file.
+- Added input/output alias checks for resolved paths, symlinks, and hard links.
+- Corrected C++ start-year validation so the calendar boundary check does not perform an overflowing signed addition.
+- Exported `validate_parameter_ranges` from the top-level `pesif` package after the existing tests exposed the missing public API symbol.
+- Added strict JSON, atomic-write, hard-link protection, and C++ boundary regression coverage.
+- Aligned the CMake project version with package version 0.2.0, pinned GitHub Actions dependencies to commit SHAs, and expanded the CI matrix to Python 3.11–3.14.
+- Updated architecture documentation and the unreleased changelog.
+
+## Latest hosted validation
+
+- GitHub Actions run #21 for commit `586fda39624ce2490e87718fdccd8fc625ae323e` completed successfully: https://github.com/ATULPANDEYIITR/PESIF_Planetary_Environment_Simulation_and_Intelligence_Framework/actions/runs/51909285293
+- Python 3.11, 3.12, 3.13, and 3.14 each passed Ruff, all 39 Python unit/CLI tests, installed-CLI smoke verification, CMake configuration/build, and all 4 CTest checks.
+- The reliability changes are proposed in pull request #1 on branch `feat/reliability-and-validation-hardening`. At this ledger update, the branch is 7 commits ahead of `main`, 0 behind; the PR is open and has not been merged.
+- A local clone/test could not be run in the current execution environment because DNS/network access to GitHub was unavailable. Test and build evidence above comes from the GitHub-hosted workflow, not a local execution.
+- A v0.2.0 release tag remains uncreated; no release or deployment is claimed.
