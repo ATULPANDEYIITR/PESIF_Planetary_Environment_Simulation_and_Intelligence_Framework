@@ -77,3 +77,20 @@ Evolve PESIF from a single-scenario educational simulator into a reproducible sc
 - Sensitivity is one-at-a-time and does not estimate interactions or causal effects.
 - Scenario ranking is descriptive model output, not a policy recommendation.
 - A compute budget caps total ensemble simulation steps to prevent accidental runaway workloads.
+
+
+---
+
+# Scientific implementation verification milestone
+
+## Objective
+
+Protect the existing illustrative equations from accidental divergence across the Python and C++ implementations without changing the model or implying external scientific validation.
+
+## Definition of done
+
+- [x] Add a versioned internal reference scenario with full-precision numerical checkpoints.
+- [x] Add Python regression tests against the locked checkpoints.
+- [x] Add an optional CTest comparison of every C++ annual output row against the Python model, accounting for four-decimal CSV output.
+- [x] Document the distinction between implementation consistency and empirical/model validation.
+- [ ] Any future empirical validation must use independently sourced observations, documented provenance and transformations, a pre-specified evaluation design, and domain review.

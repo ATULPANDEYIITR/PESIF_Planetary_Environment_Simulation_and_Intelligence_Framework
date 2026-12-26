@@ -1,6 +1,11 @@
 """PESIF: a transparent educational planetary-environment scenario framework."""
 
-from .analysis import compare_scenarios, run_ensemble, run_sensitivity
+from .analysis import (
+    compare_scenarios,
+    run_ensemble,
+    run_sensitivity,
+    validate_parameter_ranges,
+)
 from .model import ScenarioConfig, SimulationReport, YearResult, run_simulation
 
 __all__ = [
@@ -11,5 +16,6 @@ __all__ = [
     "run_ensemble",
     "run_sensitivity",
     "run_simulation",
+    "validate_parameter_ranges",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

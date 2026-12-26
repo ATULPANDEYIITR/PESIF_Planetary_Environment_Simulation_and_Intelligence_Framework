@@ -1,6 +1,6 @@
 # Advanced scenario analysis
 
-PESIF 0.2.0 adds a reproducible analysis layer around the deterministic annual-step model.
+PESIF 0.3.0 adds a reproducible analysis layer and a local browser interface around the deterministic annual-step model.
 
 ## Parameter-range ensemble
 
@@ -44,13 +44,20 @@ The input is a JSON array of 2–25 scenario objects. Scenario names must be uni
 
 The report includes a descriptive ordering by final simulated temperature. It is not a recommendation or policy optimization.
 
+## PESIF Studio
+
+Launch the local browser interface with:
+
+```bash
+pesif serve
+```
+
+Studio calls the same Python functions as the CLI through a loopback-only `/api/v1` HTTP interface. It provides scenario editing, annual output charts, seeded ensemble analysis, one-at-a-time sensitivity, scenario comparison, and result downloads. See [WEB_APP.md](WEB_APP.md) for installation, API endpoints, request limits, and local deployment safeguards.
+
 ## Interpretation and reproducibility boundaries
 
 Uniform parameter intervals are analyst-defined assumptions. They should not be described as measured uncertainty distributions unless independently justified by external evidence. The engine samples parameters independently and does not model correlations between them.
 
 Percentiles and threshold-attainment frequencies are conditional on the chosen base scenario and intervals, independent-uniform sampling, seed, run count, simplified equations, and fixed horizon. They are not calibrated probabilities, confidence intervals for observed climate outcomes, forecasts, or policy advice. Sensitivity rankings are not causal attributions.
 
-For core equations and major scientific omissions, see [MODEL.md](MODEL.md).
-
-
-A run already above a threshold at the initial state is counted as reaching that threshold in the scenario start year.
+For core equations and major scientific omissions, see [MODEL.md](MODEL.md). A run already above a threshold at the initial state is counted as reaching that threshold in the scenario start year.

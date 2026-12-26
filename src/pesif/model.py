@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 MODEL_NAME = "PESIF illustrative carbon-temperature model"
-MODEL_VERSION = "0.2.0"
+MODEL_VERSION = "0.3.0"
 MODEL_NOTICE = (
     "Educational scenario model only. Results are not calibrated forecasts, "
     "measurements, policy assessments, or operational climate projections."

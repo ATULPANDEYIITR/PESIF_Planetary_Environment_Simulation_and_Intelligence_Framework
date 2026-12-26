@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .analysis import compare_scenarios, run_ensemble, run_sensitivity
+from .io import ensure_output_does_not_overwrite_inputs, load_json, write_text_atomic
 from .model import ScenarioConfig
 
 
@@ -44,49 +45,36 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _read_json(path: Path) -> Any:
-    try:
-        with path.open("r", encoding="utf-8") as handle:
-            return json.load(handle)
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"invalid JSON in {path} at line {exc.lineno}, column {exc.colno}: {exc.msg}"
-        ) from exc
-    except OSError as exc:
-        raise ValueError(f"cannot read input file {path}: {exc.strerror or exc}") from exc
-
-
 def _write_report(payload: dict[str, Any], output: Path | None, inputs: list[Path]) -> None:
     if output is not None:
-        output_resolved = output.resolve()
-        if any(output_resolved == item.resolve() for item in inputs):
-            raise ValueError("output path must not overwrite an input file")
+        ensure_output_does_not_overwrite_inputs(output, inputs)
     rendered = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if output is None:
         sys.stdout.write(rendered)
         return
     try:
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(rendered, encoding="utf-8", newline="")
+        write_text_atomic(output, rendered)
     except OSError as exc:
-        raise ValueError(f"cannot write report to {output}: {exc.strerror or exc}") from exc
+        raise ValueError(
+            f"cannot write report to {output}: {exc.strerror or exc}"
+        ) from exc
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "ensemble":
-            scenario = ScenarioConfig.from_mapping(_read_json(args.scenario))
-            ranges = _read_json(args.ranges)
+            scenario = ScenarioConfig.from_mapping(load_json(args.scenario))
+            ranges = load_json(args.ranges)
             report = run_ensemble(scenario, ranges, runs=args.runs, seed=args.seed)
             _write_report(report, args.output, [args.scenario, args.ranges])
         elif args.command == "sensitivity":
-            scenario = ScenarioConfig.from_mapping(_read_json(args.scenario))
-            ranges = _read_json(args.ranges)
+            scenario = ScenarioConfig.from_mapping(load_json(args.scenario))
+            ranges = load_json(args.ranges)
             report = run_sensitivity(scenario, ranges, steps=args.steps)
             _write_report(report, args.output, [args.scenario, args.ranges])
         elif args.command == "compare":
-            raw_scenarios = _read_json(args.scenarios)
+            raw_scenarios = load_json(args.scenarios)
             if not isinstance(raw_scenarios, list):
                 raise TypeError("scenario portfolio JSON must contain an array of objects")
             scenarios = [ScenarioConfig.from_mapping(item) for item in raw_scenarios]

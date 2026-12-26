@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pesif"
-version = "0.2.0"
-description = "A transparent educational planetary-environment scenario framework"
+version = "0.3.0"
+description = "A transparent planetary-environment scenario and analysis framework"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Atul Pandey" }]
@@ -13,11 +13,13 @@ keywords = ["environment", "simulation", "scenario-analysis", "climate-education
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
+  "Environment :: Web Environment",
   "Intended Audience :: Education",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
 
@@ -26,6 +28,10 @@ dev = ["ruff>=0.8"]
 
 [project.scripts]
 pesif = "pesif.cli:main"
+pesif-web = "pesif.webapp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pesif = ["web/*.html", "web/*.css", "web/*.js"]

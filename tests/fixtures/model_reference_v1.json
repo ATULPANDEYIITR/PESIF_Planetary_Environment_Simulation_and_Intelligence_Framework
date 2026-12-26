@@ -1,0 +1,53 @@
+{
+  "fixture_version": 1,
+  "purpose": "internal implementation-regression reference",
+  "interpretation": "These checkpoints preserve the current equations and implementation outputs. They are not observational data, calibration targets, a climate-model validation dataset, or evidence of predictive skill.",
+  "scenario": {
+    "name": "Cross-language regression reference",
+    "start_year": 2030,
+    "years": 12,
+    "initial_co2_ppm": 415,
+    "preindustrial_co2_ppm": 280,
+    "initial_temperature_anomaly_c": 1.15,
+    "annual_emissions_gtco2": 36,
+    "annual_emissions_growth_rate": -0.015,
+    "sink_fraction_of_excess_co2": 0.013,
+    "equilibrium_climate_sensitivity_c": 3.2,
+    "temperature_adjustment_fraction": 0.08,
+    "co2_per_ppm_gtco2": 7.81
+  },
+  "checkpoints": [
+    {
+      "offset": 0,
+      "year": 2030,
+      "emissions_gtco2": 36,
+      "co2_ppm": 417.85447503201027,
+      "equilibrium_temperature_anomaly_c": 1.8482360300279042,
+      "temperature_anomaly_c": 1.2058588824022323
+    },
+    {
+      "offset": 3,
+      "year": 2033,
+      "emissions_gtco2": 34.4041785,
+      "co2_ppm": 425.7900248698452,
+      "equilibrium_temperature_anomaly_c": 1.9350890384007788,
+      "temperature_anomaly_c": 1.3613791545403602
+    },
+    {
+      "offset": 7,
+      "year": 2037,
+      "emissions_gtco2": 32.38591071627678,
+      "co2_ppm": 434.99297859342465,
+      "equilibrium_temperature_anomaly_c": 2.03380891784047,
+      "temperature_anomaly_c": 1.5427028068653754
+    },
+    {
+      "offset": 11,
+      "year": 2041,
+      "emissions_gtco2": 30.486041482509208,
+      "co2_ppm": 442.75061788310603,
+      "equilibrium_temperature_anomaly_c": 2.1154159781424067,
+      "temperature_anomaly_c": 1.6973887502061547
+    }
+  ]
+}

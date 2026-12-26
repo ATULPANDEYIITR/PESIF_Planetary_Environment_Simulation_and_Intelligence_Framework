@@ -7,16 +7,23 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .io import load_scenario, render_csv, render_json
+from .io import (
+    ensure_output_does_not_overwrite_inputs,
+    load_scenario,
+    render_csv,
+    render_json,
+    write_text_atomic,
+)
 from .model import ScenarioConfig, run_simulation
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pesif",
-        description="Run a transparent educational carbon-temperature scenario.",
+        description="Run PESIF's planetary-environment scenario tools.",
         epilog=(
-            "Use 'pesif ensemble', 'pesif sensitivity', or 'pesif compare' "
+            "Use 'pesif serve' for the local browser application, or "
+            "'pesif ensemble', 'pesif sensitivity', and 'pesif compare' "
             "for advanced scenario analyses. Model outputs are illustrative, "
             "not validated climate forecasts."
         ),
@@ -34,20 +41,25 @@ def main(argv: list[str] | None = None) -> int:
         from .analysis_cli import main as analysis_main
 
         return analysis_main(arguments)
+    if arguments and arguments[0] == "serve":
+        from .webapp import main as web_main
+
+        return web_main(arguments[1:])
 
     args = build_parser().parse_args(arguments)
     try:
         config = load_scenario(args.scenario) if args.scenario else ScenarioConfig()
-        if args.scenario and args.output and args.scenario.resolve() == args.output.resolve():
-            raise ValueError("output path must not overwrite the input scenario file")
+        if args.output and args.scenario:
+            ensure_output_does_not_overwrite_inputs(args.output, [args.scenario])
         report = run_simulation(config)
         rendered = render_json(report) if args.format == "json" else render_csv(report)
         if args.output:
             try:
-                args.output.parent.mkdir(parents=True, exist_ok=True)
-                args.output.write_text(rendered, encoding="utf-8", newline="")
+                write_text_atomic(args.output, rendered)
             except OSError as exc:
-                raise ValueError(f"cannot write report to {args.output}: {exc.strerror or exc}") from exc
+                raise ValueError(
+                    f"cannot write report to {args.output}: {exc.strerror or exc}"
+                ) from exc
         else:
             sys.stdout.write(rendered)
         return 0

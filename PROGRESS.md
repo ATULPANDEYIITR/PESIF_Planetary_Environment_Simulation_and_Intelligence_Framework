@@ -1,6 +1,6 @@
 # PESIF Progress Ledger
 
-Updated: 2026-12-24
+Updated: 2026-12-26
 
 ## Completed
 
@@ -32,9 +32,9 @@ Updated: 2026-12-24
 - Implement a deterministic educational scenario model; do not label output as a validated climate forecast.
 - Python is the primary scenario and reporting interface; C++17 is a standalone reference executable.
 - The Python runtime has no third-party dependencies. Ruff is a development-only CI tool.
-- The project has no hosted service or deployment target. No external service, paid API, credential, or production resource was introduced.
+- The project has no public hosted service target. PESIF Studio is deliberately local and loopback-only; no external service, paid API, credential, or production resource was introduced.
 - No license file or license terms were added or changed.
-- The existing command-line product was retained; no unrelated web dashboard or paid hosting dependency was introduced.
+- The original CLI and library remain supported. PESIF Studio is a local presentation layer over the same model, not a replacement or separate scientific engine; no paid hosting dependency was introduced.
 
 ## Pending / limitations
 
@@ -42,7 +42,7 @@ Updated: 2026-12-24
 - GitHub Actions run #4 passed across Python 3.11–3.13. The final progress-documentation push triggers a new documentation-identical run.
 - The connected GitHub actions do not expose tag creation. The original state is preserved in `backup-before-agent`; no tag or release is claimed.
 - Ruff was not preinstalled in the offline shell; the hosted CI installed it and passed `ruff check .` in all three Python matrix jobs.
-- No live deployment URL exists: PESIF is a local CLI/library and the repository had no hosting target or deployment configuration.
+- No public deployment URL exists: PESIF Studio deliberately binds to loopback for single-user local operation; public multi-user hosting requires a separately designed authenticated and TLS-protected deployment.
 
 
 ## Advanced development — implementation update
@@ -53,4 +53,40 @@ Updated: 2026-12-24
 - Added dedicated ensemble, sensitivity, and compare CLI commands, two example analysis inputs, 13 analysis-engine tests, and 5 advanced CLI tests.
 - Added strict parameter allowlists, endpoint validation, a 250,000-step ensemble budget, and a 255-evaluation sensitivity budget.
 - Updated package/model version to 0.2.0 and added advanced analysis documentation and interpretation guardrails.
-- Pending: validate the pushed v0.2.0 source tree with hosted CI and record its final status.
+## Reliability hardening — pull request #1
+
+- Centralized JSON file parsing for the primary and advanced-analysis CLIs. Inputs now reject duplicate object keys, NaN/Infinity constants, and values that overflow to non-finite floats.
+- Changed report output to write and fsync a sibling temporary file before atomic replacement. A failed replacement preserves an existing report and cleans up the temporary file.
+- Added input/output alias checks for resolved paths, symlinks, and hard links.
+- Corrected C++ start-year validation so the calendar boundary check does not perform an overflowing signed addition.
+- Exported `validate_parameter_ranges` from the top-level `pesif` package after the existing tests exposed the missing public API symbol.
+- Added strict JSON, atomic-write, hard-link protection, and C++ boundary regression coverage.
+- Aligned the CMake project version with package version 0.2.0, pinned GitHub Actions dependencies to commit SHAs, and expanded the CI matrix to Python 3.11–3.14.
+- Updated architecture documentation and the unreleased changelog.
+
+## Latest hosted validation
+
+- GitHub Actions run #21 for commit `586fda39624ce2490e87718fdccd8fc625ae323e` completed successfully: https://github.com/ATULPANDEYIITR/PESIF_Planetary_Environment_Simulation_and_Intelligence_Framework/actions/runs/51909285293
+- Python 3.11, 3.12, 3.13, and 3.14 each passed Ruff, all 39 Python unit/CLI tests, installed-CLI smoke verification, CMake configuration/build, and all 4 CTest checks.
+- The reliability changes are proposed in pull request #1 on branch `feat/reliability-and-validation-hardening`. At this ledger update, the branch is 7 commits ahead of `main`, 0 behind; the PR is open and has not been merged.
+- A local clone/test could not be run in the current execution environment because DNS/network access to GitHub was unavailable. Test and build evidence above comes from the GitHub-hosted workflow, not a local execution.
+- A v0.2.0 release tag remains uncreated; no release or deployment is claimed.
+
+
+## PESIF Studio — 0.3.0 application milestone
+
+- Added the local PESIF Studio browser application with Overview, Simulation, Ensemble Lab, Sensitivity, and Scenario Comparison workspaces.
+- Added a loopback-only HTTP API, static asset allowlisting, same-origin protections, request-size and concurrency bounds, and browser security headers.
+- Packaged the UI assets into the Python wheel and added `pesif serve` and `pesif-web` launch commands.
+- Preserved the existing Python library, CLI, scenario schema, equations, analysis workflows, and C++17 reference runner.
+- Documented that Studio is for single-user local use and is not a public or multi-user hosted service.
+- Hosted workflow run #29 passed on Python 3.11, 3.12, 3.13, and 3.14, with dashboard smoke checks passing on Ubuntu, Windows, and macOS.
+
+## Scientific implementation verification — current development
+
+- Added `tests/fixtures/model_reference_v1.json` with four locked full-precision checkpoints for a fixed 12-year scenario.
+- Added Python regression coverage for the numerical checkpoints and the no-overshoot property of the temperature adjustment step.
+- Added `tests/test_cpp_parity.py` and an optional CTest integration that compares every annual C++ emissions, CO2, and temperature value with the canonical Python engine at an absolute tolerance of `5.1e-5`, accounting for the C++ four-decimal CSV output.
+- Updated the model and architecture specifications, changelog, and delivery plan to explain the regression controls and their scientific limits.
+- These checks verify implementation consistency only. They do not validate the model against observations, establish predictive skill, or calibrate parameters.
+- Hosted workflow run #30 for exact head commit `9ec13120f6fb116b8fb8adbbc3154978d244572a` was queued at the time of this ledger update; its result remains pending.

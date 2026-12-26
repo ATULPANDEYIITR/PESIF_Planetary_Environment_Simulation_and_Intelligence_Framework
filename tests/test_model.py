@@ -1,5 +1,7 @@
+import json
 import math
 import unittest
+from pathlib import Path
 
 from pesif.model import ScenarioConfig, run_simulation
 
@@ -74,6 +76,44 @@ class SimulationTests(unittest.TestCase):
             ):
                 self.assertTrue(math.isfinite(value))
 
+
+
+    def test_reference_fixture_matches_locked_model_checkpoints(self):
+        fixture_path = Path(__file__).parent / "fixtures" / "model_reference_v1.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        config = ScenarioConfig.from_mapping(fixture["scenario"])
+        report = run_simulation(config)
+
+        for checkpoint in fixture["checkpoints"]:
+            record = report.records[checkpoint["offset"]]
+            self.assertEqual(record.year, checkpoint["year"])
+            for field in (
+                "emissions_gtco2",
+                "co2_ppm",
+                "equilibrium_temperature_anomaly_c",
+                "temperature_anomaly_c",
+            ):
+                with self.subTest(year=record.year, field=field):
+                    self.assertTrue(
+                        math.isclose(
+                            getattr(record, field),
+                            checkpoint[field],
+                            rel_tol=1e-12,
+                            abs_tol=1e-10,
+                        )
+                    )
+
+    def test_temperature_adjustment_does_not_overshoot_equilibrium(self):
+        config = ScenarioConfig(years=30, temperature_adjustment_fraction=0.2)
+        report = run_simulation(config)
+        previous_temperature = config.initial_temperature_anomaly_c
+
+        for record in report.records:
+            lower = min(previous_temperature, record.equilibrium_temperature_anomaly_c)
+            upper = max(previous_temperature, record.equilibrium_temperature_anomaly_c)
+            self.assertGreaterEqual(record.temperature_anomaly_c, lower - 1e-12)
+            self.assertLessEqual(record.temperature_anomaly_c, upper + 1e-12)
+            previous_temperature = record.temperature_anomaly_c
 
 if __name__ == "__main__":
     unittest.main()
