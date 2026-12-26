@@ -46,3 +46,10 @@ Sensitivity analysis varies one allowed parameter at a time around a fixed basel
 Scenario comparison requires a common start year and horizon. Rankings compare outputs of the same simplified model under different input assumptions; they do not identify an optimal policy or establish real-world outcomes.
 
 The Studio interface is a presentation layer over the same equations and analysis functions. It does not add scientific calibration, observations, or external datasets.
+
+
+## Implementation regression reference
+
+The repository includes `tests/fixtures/model_reference_v1.json`, a fixed scenario with locked numerical checkpoints. A Python unit test checks selected full-precision outputs against this fixture. When CMake finds a Python interpreter, CTest also runs the C++ command-line runner against the same scenario and compares every annual emissions, CO2, and temperature value with the Python implementation. The C++ runner prints four decimal places, so the parity check uses an absolute tolerance of `5.1e-5` for those CSV values.
+
+These checks protect against accidental equation drift between implementations and catch changes to the established numerical baseline. They are software regression and implementation-consistency checks only. The fixture is generated from the project's own equations; it is not an observational dataset, an independent climate-model benchmark, a calibration target, or evidence of real-world predictive skill. External scientific validation would require independently sourced observations, documented data processing, a defensible evaluation design, and domain review.

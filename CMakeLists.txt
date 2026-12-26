@@ -22,3 +22,17 @@ if(BUILD_TESTING)
     PROPERTIES WILL_FAIL TRUE
   )
 endif()
+
+
+# Add a cross-language regression check when a Python interpreter is available.
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(
+    NAME cpp_python_reference_parity
+    COMMAND ${CMAKE_COMMAND} -E env
+      "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/src"
+      "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cpp_parity.py"
+      "$<TARGET_FILE:pesif-cpp>"
+  )
+endif()

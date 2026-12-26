@@ -22,7 +22,7 @@ No database, external API, cloud account, or runtime third-party package is requ
 - `main.py`: source-checkout compatibility launcher for the Python CLI.
 - `main.cpp`: standalone C++17 reference implementation with validated options and CSV output.
 - `examples/`: version-controlled scenario and analysis inputs.
-- `tests/`: model, analytics, CLI, strict I/O, and HTTP application integration tests.
+- `tests/`: model, analytics, CLI, strict I/O, and HTTP integration tests, plus a locked regression fixture and Python/C++ trajectory-parity check.
 - `.github/workflows/ci.yml`: Python-version checks, cross-platform dashboard smoke tests, wheel asset verification, CMake, and CTest.
 
 ## Data flow
@@ -38,6 +38,13 @@ No database, external API, cloud account, or runtime third-party package is requ
 ## Local application security model
 
 The HTTP server binds only to an IP address identified as loopback and refuses all non-loopback interfaces. It does not implement remote authentication or TLS because remote exposure is deliberately unsupported. Same-origin checks, CSP/security headers, bounded request bodies, and bounded analysis concurrency defend the local application boundary; they are not a substitute for a public web-service security architecture.
+
+## Regression controls
+
+- `tests/fixtures/model_reference_v1.json` stores an internal numerical baseline for a fixed scenario.
+- Python unit tests compare selected full-precision checkpoints with that baseline.
+- CTest adds an optional Python/C++ trajectory comparison when a Python interpreter is available. It compares every annual row at a tolerance that accounts for the C++ CSV's four-decimal formatting.
+- This verifies implementation consistency, not agreement with measured climate observations or predictive accuracy.
 
 ## Design constraints
 
